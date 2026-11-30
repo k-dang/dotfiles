@@ -94,6 +94,8 @@ The catch-up is a digest read before opening the PR, so keep it skimmable in a f
 
 Each item is one short clause naming the outcome. Leave out the reason or mechanism unless the user can't judge the item without it. Keep only what the user would act on or object to. Known gaps, edge cases, and anything else a reviewer needs belong in the PR description, not here.
 
+Items are about the change itself: its behavior, scope, and design. Git housekeeping is not an item. Leave out branch names, commits, rebases, resets, and reruns, even when they differ from what you planned. The PR link already points to the right branch.
+
 If the work went exactly as agreed, say so in one line and list only what needs the user.
 
 BAD
