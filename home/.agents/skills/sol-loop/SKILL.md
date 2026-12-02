@@ -69,24 +69,29 @@ storage, not the next target. Do not use `t3_thread_send`, `create_threads`, or
 
 ### Pi
 
-Once: pick the latest Sol unless the user named a version. Do not hardcode an
-ID. Keep the result for every round:
+Once: pick the latest Sol unless the user named a version. Do not hardcode a
+provider or ID. Take the newest plain `gpt-<version>-sol` that `pi` lists
+(any ID prefix, no `-fast`/`-batch`/other suffix) from the first provider
+`pi auth check` reports ready. Keep the result for every round:
 
 ```sh
-model=$(pi --no-extensions --no-mcp --offline --list-models sol 2>/dev/null |
-  awk '$1 == "litellm" && $2 ~ /^bedrock-mantle-gpt-[0-9]+(-[0-9]+)*-sol$/ {
-    v = $2; sub(/^bedrock-mantle-gpt-/, "", v); sub(/-sol$/, "", v)
-    gsub(/-/, ".", v); print v, $2 }' |
-  sort -V | tail -1 | cut -d' ' -f2)
+pick=$(pi --no-extensions --no-mcp --offline --list-models sol 2>/dev/null |
+  awk 'NR > 1 && $2 ~ /^(.*[\/-])?gpt-[0-9]+([.-][0-9]+)*-sol$/ {
+    v = $2; sub(/^(.*[\/-])?gpt-/, "", v); sub(/-sol$/, "", v)
+    gsub(/-/, ".", v); print v, $1, $2 }' |
+  sort -s -k1,1Vr | while read -r v p m; do
+    pi auth check --provider "$p" >/dev/null 2>&1 && { echo "$p $m"; break; }
+  done)
+provider=${pick% *} model=${pick#* }
 ```
 
-An empty `$model` means no route runs Sol. Create
+An empty `$pick` means no route runs Sol. Create
 `run=$(mktemp -d "${TMPDIR:-/tmp}/sol-loop.XXXXXX")`.
 
 Each round, write the brief to `$run/round-$N.md`, then run from the repo:
 
 ```sh
-timeout 900 pi --provider litellm --model "$model" --thinking high \
+timeout 900 pi --provider "$provider" --model "$model" --thinking high \
   --print --offline --no-extensions --no-mcp --no-skills --no-prompt-templates \
   --session-dir "$run/round-$N-session" \
   "@$run/round-$N.md" < /dev/null > "$run/round-$N.txt" 2> "$run/round-$N.stderr"
@@ -137,6 +142,6 @@ behavior code changed, or approval does not cover the current behavior diff.
 - **Stuck:** an item stays disputed after two replies, or budget ends. Show
   both sides in 2-3 lines each. The user decides. Budget end is not approval.
 
-Report: route, rounds, model and effort (if exposed), checks, fixed and declined
+Report: route, rounds, provider, model and effort (if exposed), checks, fixed and declined
 findings with reasons, diff size before/after, and `$run` (Pi) or task ids (T3). Leave the result uncommitted;
 commits, pushes, and PR comments are the user's call.
