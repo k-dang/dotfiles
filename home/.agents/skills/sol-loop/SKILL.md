@@ -57,9 +57,9 @@ reviewer has stopped, then restart the round with the ledger.
 
 ### T3
 
-Once: call `orchestrator_capabilities`. Pick the latest Sol unless the user
-named a version. Do not hardcode an ID. Record provider, model, and effort
-only if exposed.
+Once: call `orchestrator_capabilities`. Pick GPT 6.1 Sol unless the user
+named a version. If it is not offered, report the blocker; do not fall back to
+another Sol. Record provider, model, and effort only if exposed.
 
 Each round: a fresh `delegate_task` (`role: "review"`, `mode: "async"`, new
 `clientRequestId`) with the brief. Children get no history, so every brief is
@@ -69,17 +69,16 @@ storage, not the next target. Do not use `t3_thread_send`, `create_threads`, or
 
 ### Pi
 
-Once: pick the latest Sol unless the user named a version. Do not hardcode a
-provider or ID. Take the newest plain `gpt-<version>-sol` that `pi` lists
-(any ID prefix, no `-fast`/`-batch`/other suffix) from the first provider
-`pi auth check` reports ready. Keep the result for every round:
+Once: pick GPT 6.1 Sol unless the user named a version (then change `6[.-]1`
+below). Do not hardcode a provider. Take the plain `gpt-6.1-sol` that `pi`
+lists (any ID prefix, `.` or `-` separator, no `-fast`/`-batch`/other suffix)
+from the first provider `pi auth check` reports ready. Keep the result for
+every round:
 
 ```sh
 pick=$(pi --no-extensions --no-mcp --offline --list-models sol 2>/dev/null |
-  awk 'NR > 1 && $2 ~ /^(.*[\/-])?gpt-[0-9]+([.-][0-9]+)*-sol$/ {
-    v = $2; sub(/^(.*[\/-])?gpt-/, "", v); sub(/-sol$/, "", v)
-    gsub(/-/, ".", v); print v, $1, $2 }' |
-  sort -s -k1,1Vr | while read -r v p m; do
+  awk 'NR > 1 && $2 ~ /^(.*[\/-])?gpt-6[.-]1-sol$/ { print $1, $2 }' |
+  while read -r p m; do
     pi auth check --provider "$p" >/dev/null 2>&1 && { echo "$p $m"; break; }
   done)
 provider=${pick% *} model=${pick#* }
