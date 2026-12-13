@@ -341,7 +341,7 @@ function Write-OrphanTree {
         $isDirectory = $child.IsDirectory -or $child.Children.Count -gt 0
         $label = if ($isDirectory) { "$name/" } else { $name }
 
-        Write-Host "$Prefix$(if ($isLast) { "└─ " } else { "├─ " })" -ForegroundColor DarkGray -NoNewline
+        Write-Host "$Prefix$(if ($isLast) { '`-- ' } else { '|-- ' })" -ForegroundColor DarkGray -NoNewline
         if ($child.IsOrphan) {
             Write-Host $label -ForegroundColor Yellow
         }
@@ -350,7 +350,7 @@ function Write-OrphanTree {
         }
 
         if ($child.Children.Count -gt 0) {
-            Write-OrphanTree -Node $child -Prefix "$Prefix$(if ($isLast) { "   " } else { "│  " })"
+            Write-OrphanTree -Node $child -Prefix "$Prefix$(if ($isLast) { '    ' } else { '|   ' })"
         }
     }
 }
