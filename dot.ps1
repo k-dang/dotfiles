@@ -67,6 +67,22 @@ function Ensure-Directory {
     New-Item -ItemType Directory -Path $Path -Force | Out-Null
 }
 
+function Remove-PathItem {
+    param([Parameter(Mandatory)][IO.FileSystemInfo]$Item)
+
+    # Links are removed with the item's own Delete(), which drops only the link:
+    # Windows PowerShell 5.1's Remove-Item throws on a junction to a non-empty folder.
+    if (($Item.Attributes -band [IO.FileAttributes]::ReparsePoint) -ne 0) {
+        $Item.Delete()
+    }
+    elseif ($Item.PSIsContainer) {
+        Remove-Item -LiteralPath $Item.FullName -Recurse -Force
+    }
+    else {
+        Remove-Item -LiteralPath $Item.FullName -Force
+    }
+}
+
 function Test-ClaudeSkillVariant {
     param([Parameter(Mandatory)][string]$Name)
 
@@ -90,7 +106,7 @@ function Initialize-ClaudeSkillDirectories {
         if ($DryRun) {
             Write-Info "Would remove link before installing Claude-specific skills: $path"
         } else {
-            Remove-Item -LiteralPath $path -Force
+            Remove-PathItem -Item $item
         }
     }
 }
@@ -126,11 +142,7 @@ function Set-ClaudeSkillLink {
     }
     Ensure-Directory -Path (Split-Path -Parent $link)
     if ($item) {
-        if ($item.PSIsContainer -and -not $item.LinkType) {
-            Remove-Item -LiteralPath $link -Recurse -Force
-        } else {
-            Remove-Item -LiteralPath $link -Force
-        }
+        Remove-PathItem -Item $item
     }
     $kind = if ($env:OS -eq "Windows_NT") { "Junction" } else { "SymbolicLink" }
     New-Item -ItemType $kind -Path $link -Target $source | Out-Null
@@ -341,7 +353,7 @@ function Write-OrphanTree {
         $isDirectory = $child.IsDirectory -or $child.Children.Count -gt 0
         $label = if ($isDirectory) { "$name/" } else { $name }
 
-        Write-Host "$Prefix$(if ($isLast) { "└─ " } else { "├─ " })" -ForegroundColor DarkGray -NoNewline
+        Write-Host "$Prefix$(if ($isLast) { '`-- ' } else { '|-- ' })" -ForegroundColor DarkGray -NoNewline
         if ($child.IsOrphan) {
             Write-Host $label -ForegroundColor Yellow
         }
@@ -350,7 +362,7 @@ function Write-OrphanTree {
         }
 
         if ($child.Children.Count -gt 0) {
-            Write-OrphanTree -Node $child -Prefix "$Prefix$(if ($isLast) { "   " } else { "│  " })"
+            Write-OrphanTree -Node $child -Prefix "$Prefix$(if ($isLast) { '    ' } else { '|   ' })"
         }
     }
 }
@@ -569,16 +581,7 @@ function Invoke-Clean {
                 Write-Host "  would delete $($candidate.Path)"
             }
             else {
-                $item = Get-Item -LiteralPath $candidate.Path -Force
-                $isReparsePoint = ($item.Attributes -band [IO.FileAttributes]::ReparsePoint) -ne 0
-
-                # Remove links directly; recurse only into real directories.
-                if ($item.PSIsContainer -and -not $isReparsePoint) {
-                    Remove-Item -LiteralPath $candidate.Path -Recurse -Force
-                }
-                else {
-                    Remove-Item -LiteralPath $candidate.Path -Force
-                }
+                Remove-PathItem -Item (Get-Item -LiteralPath $candidate.Path -Force)
             }
 
             $count++
