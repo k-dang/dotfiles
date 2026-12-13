@@ -13,11 +13,6 @@ I wanted to share some of my preferences here so we can be more aligned as we wo
 - Keep comments up to date! When making changes, it's important to keep things in sync.
 - When something is removed from scope, delete it completely - code, docs, schema columns, and shims. Do not leave "out of scope" annotations, bridging shims, or stub functions around as reintroduction points.
 
-# Match ceremony to the task
-
-- Do not spawn subagents or multi-agent panel for work a single agent finishes in one pass. Delegation is for breadth or adversarial review, not for ordinary tasks.
-- When several agents do work in parallel, state file ownership up front so they do not collide.
-
 # Blast radius
 
 - Never touch production, live databases unless explicitly told to. When a task is adjacent to any of them, name what you are about to touch before touching it.
