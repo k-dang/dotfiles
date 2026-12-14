@@ -819,11 +819,6 @@ function Main {
         }
     )
 
-    if ($command -eq "prune") {
-        Write-Warn "'prune' is now part of 'clean'; running clean instead"
-        $command = "clean"
-    }
-
     switch ($command) {
         "sync" {
             if ($all) {
