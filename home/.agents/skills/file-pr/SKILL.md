@@ -7,14 +7,16 @@ description: File a concise pull request. Use when the user asks to file, open o
 
 Before filing, check whether a PR for this branch already exists. Resolve the actual base — the existing PR's base if present, otherwise the parent branch for stacks or the repo default. Do not assume `origin/main`. Review the diff locally against that base to make sure its contents match the goal.
 
-Before filing or pushing, run the repository's fast CI checks locally (lint, format, typecheck; find them in `.github/workflows` and the package scripts) and fix any failures. Do this even for docs-only changes, since formatters check those files too.
+Before filing or pushing, run the repository's fast CI checks locally (lint, format, typecheck; find them in `.github/workflows` and the package scripts) and fix any failures. Do this even for docs-only changes, since formatters check those files too. When the repo has a `verify-*` skill, run it too.
 
 PR titles usually become commit messages, so follow the repository's title conventions. Look at recently merged PRs and Git history for examples. Prefer a concise, human-readable title that explains why the change matters:
 
 BAD
+
 > ❌ perf(server): negotiate permessage-deflate on the websocket
 
 GOOD
+
 > ✅ perf(server): cut websocket frame size by 70%+ with gzipping
 
 Follow PR templates when they are available. Place visuals and evidence inside the template's existing sections (e.g. under "Changes").
@@ -22,9 +24,11 @@ Follow PR templates when they are available. Place visuals and evidence inside t
 Open the description with a simple explanation of the problem based on the user's original prompt, then briefly explain the solution. Do not lead with an implementation inventory:
 
 BAD
+
 > ❌ Removed implicit workspace carry-over from every "new thread" entry point (cmd +n / cmd+shift+o, sidebar v1/v2 buttons, command palette). New threads inherit only the project from context; branch, worktree, and env mode always come from the configured defaults. Deleted buildContextualThreadOptions, startNewThreadInProjectFromContext, and the v1 sidebar's seed-context machinery.
 
 GOOD
+
 > ✅ My "new worktree" default was ignored when starting new threads on existing worktrees. Super unintuitive. Now your preferences always apply.
 
 Throughout the description, write as one human talking to another: simple, coherent, concise language, no jargon or slang.
@@ -48,9 +52,11 @@ If capture or verification is blocked, document the attempted step, concrete blo
 Evidence in the description is for the reviewer, not a log of what you ran. Show only the results that demonstrate the changed behavior and that the reviewer can't get from CI or the diff. Do not list passing suites, lint, or individual test cases. Mention unverified paths only when a reviewer would assume they were covered.
 
 BAD
+
 > ❌ Targeted specs pass (212 examples). Parser: rejects `abc`, `-1`, `1e9`… Full suite passes (1,840 examples). Rubocop clean.
 
 GOOD
+
 > ✅ End to end: a 10% coupon applied at checkout turns a $50 order into $45 on the emailed receipt.
 
 ## Change outline
@@ -81,9 +87,11 @@ For changes with irreversible effects, impact beyond the changed component, or r
 
 ## Report completion
 
+After pushing, wait for the PR's CI to finish. Fix failures and push again until CI is green, or name the failing check and its blocker in the catch-up.
+
 Before reporting completion, inspect the rendered PR description. Every required capture, verification result, and outline must be present, with media loading correctly, or have a concrete blocker documented in the description.
 
-After filing or updating, reply with the PR URL and a catch-up for the user. They took part in this thread but may have stepped away while you worked. The PR description is written for a reviewer who has never seen the work. The catch-up is for someone who has, so measure it against what they last saw and asked for, and skip anything that only repeats it. Do not restate or quote the description; the link is enough.
+After filing or updating, reply with the PR URL and a catch-up for the user. They took part in this thread but may have stepped away while you worked.
 
 The catch-up is a digest read before opening the PR, so keep it skimmable in a few seconds: about five lines total. Include only the parts that apply, as short labeled lines rather than sections:
 
@@ -99,13 +107,14 @@ Items are about the change itself: its behavior, scope, and design. Git housekee
 If the work went exactly as agreed, say so in one line and list only what needs the user.
 
 BAD
+
 > ❌ **Opener, as written in the PR:** The new Inset layout puts the page in a raised card, but the old status bar still ran along the bottom… **Change outline:** AppShell ├─ ClassicFrame…
 
 GOOD
+
 > ✅ Built option A as picked.
 > **Decided without you:** Classic footer now lives in ClassicFrame.
 > **Found along the way:** CPU/RAM shows "—" briefly when the menu opens.
 > **Needs you:** delete `origin/prototype/status-bar-placement` when done comparing.
 
 Do not recap the steps you ran, reviews, or passing checks, and do not justify process choices.
-
