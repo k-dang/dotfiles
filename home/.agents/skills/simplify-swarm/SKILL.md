@@ -1,5 +1,5 @@
 ---
-name: simplify
+name: simplify-swarm
 description: "Simplify code by deleting unnecessary concepts, state, indirection, and work while keeping real features and public contracts."
 ---
 
