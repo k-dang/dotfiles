@@ -110,7 +110,7 @@ Selection uses [`gum choose`](https://github.com/charmbracelet/gum?tab=readme-ov
 
 Stow can leave dangling links after source files are removed. Cleanup includes these links and removes the links themselves, not their targets. Each selected path is rechecked against `home/` before deletion. Missing source or installed skill roots are skipped.
 
-`prune` remains a compatibility alias for `clean`. PowerShell provides the same default cleanup, plus `--all` to scan every managed directory.
+PowerShell provides the same default cleanup, plus `--all` to scan every managed directory.
 
 Options: `--dotfiles-dir PATH`, `--dry-run` (clean), `--version`, `-h`/`--help`.
 
@@ -135,7 +135,7 @@ Shared skills are the exception: sync creates a directory junction for each shar
 
 `--all` expands cleanup to every top-level directory managed under `home/`, including dot-prefixed entries. Review these selections carefully: runtime state, caches, and machine-specific files are candidates whenever they have no matching repo path. Cleanup does not compare file contents. Selected paths are rechecked against `home/` before deletion, and symlinks are removed without following their targets.
 
-`prune` remains a compatibility alias for `clean`. `sync` preserves extra files outside shared Claude skill directories, which are replaced with links.
+`sync` preserves extra files outside shared Claude skill directories, which are replaced with links.
 
 Options: `--dotfiles-dir PATH`, `--dry-run` (sync previews copies; clean opens the picker but deletes nothing, and prints a static list when redirected), `--all` (clean; scan every managed directory instead of just skills), `--version`, `-h`/`--help`.
 

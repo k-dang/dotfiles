@@ -337,11 +337,6 @@ cmd_clean() {
     print_success "Deleted ${count} orphaned path(s)"
 }
 
-cmd_prune() {
-    print_warning "'prune' is now part of 'clean'; running clean instead"
-    cmd_clean "$@"
-}
-
 cmd_help() {
     printf "${BOLD}%s${RESET} - Dotfiles management tool\n" "$SCRIPT_NAME"
     printf "Version: %s\n\n" "$VERSION"
@@ -404,9 +399,6 @@ main() {
             ;;
         clean)
             cmd_clean "$@"
-            ;;
-        prune)
-            cmd_prune "$@"
             ;;
         help)
             cmd_help
