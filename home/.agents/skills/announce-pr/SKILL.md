@@ -6,28 +6,38 @@ disable-model-invocation: true
 
 # Announce PR
 
-Hand the user a one-line Slack post for an open PR that reads like the others in the channel. The user pastes the post; your output is the text.
+Hand the user a one-line Slack post for an open PR. The user pastes it; your output is the text.
 
-## 1. Resolve the PR and channel
+## 1. Resolve the PR
 
-Use the PR number or URL if given, otherwise the PR for the current branch. Collect its URL, repo name, and title.
+Use the PR number or URL if given, otherwise the PR for the current branch. Collect its URL, short repo name, title, and body; check the diff if the body isn't clear on what changed or whether behaviour changed.
 
-The channel comes from the user's arguments. When none is named, ask for it before step 2.
+## 2. Draft the post
 
-## 2. Read the channel
-
-Read the latest ~25 messages in the channel with the Slack MCP, looking it up by name. On a rate limit, wait the `retry_after` it reports and retry once.
-
-The user's own earlier posts set the format; fall back to the channel's most common shape when they have none. When the channel has no PR posts to copy, use:
+Output one line in a code block, usually under ~15 words, in this format:
 
 ```
 [`<repo>`] <what changed> <PR URL>
 ```
 
-## 3. Draft the post
+Say what the PR does the way an engineer would: start with a verb and name what changed in everyday engineering terms (mutation, column, flag, alert, task) rather than class or method names. Put any scope limit in parentheses, e.g. `(admin only)`. State the change itself and leave benefits, guarantees, and motivation to the PR. End a refactor with `No behaviour change`. Use the bare PR URL so Slack unfurls it.
 
-One line in a code block, in that format, usually under ~15 words. Say what the PR does, the way an engineer would: start with a verb and name the thing that changed with everyday engineering words like mutation, column, flag, alert or task. Put a scope limit in parentheses, e.g. "(admin only)". Leave out benefits and selling points such as "all-or-nothing", "logged under their name" or "so ops can…"; the PR has those. Avoid class and method names. End a refactor with "No behaviour change". Use the bare PR URL, with no `< >` around it or any other text; Slack unfurls it.
+### Good
 
 ```
 [`billing-api`] Expose new mutation to void batch of draft invoices (admin only) https://github.com/acme/billing-api/pull/1234
 ```
+
+```
+[`ledger`] Backfill missing currency column on settled transfers https://github.com/acme/ledger/pull/305
+```
+
+```
+[`payments`] Simplify webhook retry loop. No behaviour change https://github.com/acme/payments/pull/418
+```
+
+### Bad
+
+- ``[`billing-api`] Expose new mutation to void draft invoices all-or-nothing, logged under the admin's name so ops can clean up mistakes safely https://github.com/acme/billing-api/pull/1234`` — too long; pitches benefits and motivation instead of stating the change.
+- ``[`payments`] Refactor `WebhookDispatcher#retry_failed!` to use `ExponentialBackoffPolicy` https://github.com/acme/payments/pull/418`` — uses class and method names, and omits `No behaviour change`.
+- ``[`ledger`] Currency column backfill <https://github.com/acme/ledger/pull/305|PR #305>`` — no leading verb, and wrapping the URL stops Slack from unfurling it.
