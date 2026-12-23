@@ -1,31 +1,31 @@
 {
-  "version": 2,
   "skills": {
     "adversarial-review": {
-      "source": "k-dang/skills",
-      "sourceType": "github",
+      "computedHash": "4f7e3d2a9fa8d73cf1d198f4ad62dd5d3f78d6d0c33246fcd9782bb70caaf2c9",
       "skillPath": "skills/eng/adversarial-review/SKILL.md",
-      "computedHash": "4f7e3d2a9fa8d73cf1d198f4ad62dd5d3f78d6d0c33246fcd9782bb70caaf2c9"
+      "source": "k-dang/skills",
+      "sourceType": "github"
     },
     "before-and-after": {
-      "source": "vercel-labs/before-and-after",
+      "computedHash": "d4531ea71e270b5de72631ab1e6a6da372d404c58ad32889c9776ccb66c392d3",
       "ref": "main",
-      "sourceType": "github",
       "skillPath": "skill/SKILL.md",
-      "computedHash": "d4531ea71e270b5de72631ab1e6a6da372d404c58ad32889c9776ccb66c392d3"
+      "source": "vercel-labs/before-and-after",
+      "sourceType": "github"
     },
     "idiomatic-code": {
-      "source": "k-dang/skills",
-      "sourceType": "github",
+      "commit": "8ab4076a0061b15990ae0e1ef542d0a1907990c1",
+      "computedHash": "3401de820b3b66b828117548d2a834125f40521e20497ea99c1eeaa5fe5f5a79",
       "skillPath": "skills/eng/idiomatic-code/SKILL.md",
-      "computedHash": "7bac5d95a67c309459bbc023f9beadab42ef8e8ff4581c64a1891582b4cbff2f",
-      "commit": "58bf830e50e27ee066b1a64184aef5d1ec1d94f7"
+      "source": "k-dang/skills",
+      "sourceType": "github"
     },
     "no-comments": {
-      "source": "k-dang/skills",
-      "sourceType": "github",
+      "computedHash": "a9aff309b2cce1444d7910b30d770703ffc2a5e062e534c169374950709455fc",
       "skillPath": "skills/eng/no-comments/SKILL.md",
-      "computedHash": "a9aff309b2cce1444d7910b30d770703ffc2a5e062e534c169374950709455fc"
+      "source": "k-dang/skills",
+      "sourceType": "github"
     }
-  }
+  },
+  "version": 2
 }

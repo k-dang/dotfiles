@@ -11,7 +11,7 @@ Every finding connects local code, reference source, and a concrete benefit. Del
 
 Read the project's agent instructions, manifests, lockfiles, relevant design decisions, and verification commands. Identify the requested technology, its resolved versions per package, local patches, and the directories that use it. Resolve workspace catalogs and dependency aliases before choosing a version.
 
-Use the user's scope and references. For Effect audits, read [Effect reference standards](references/effect.md) for default repositories and investigation prompts. For other technologies with unspecified references, choose the technology's own repository and a maintained consumer with comparable requirements. Resolve short project names to canonical repositories; ask only when competing identities or scopes would change the audit.
+For every audit, follow [Reference repositories](references/repos.md). For Effect-specific questions, also read the [Effect investigation prompts](references/effect.md).
 
 Build a coverage list of relevant authored files with `rg` and file discovery. Include wrappers, callers, and tests; exclude generated, vendored, and fetched reference code. State the scope before auditing.
 
