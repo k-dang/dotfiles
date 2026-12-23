@@ -13,13 +13,6 @@
       "source": "vercel-labs/before-and-after",
       "sourceType": "github"
     },
-    "idiomatic-code": {
-      "commit": "8ab4076a0061b15990ae0e1ef542d0a1907990c1",
-      "computedHash": "3401de820b3b66b828117548d2a834125f40521e20497ea99c1eeaa5fe5f5a79",
-      "skillPath": "skills/eng/idiomatic-code/SKILL.md",
-      "source": "k-dang/skills",
-      "sourceType": "github"
-    },
     "no-comments": {
       "computedHash": "a9aff309b2cce1444d7910b30d770703ffc2a5e062e534c169374950709455fc",
       "skillPath": "skills/eng/no-comments/SKILL.md",
