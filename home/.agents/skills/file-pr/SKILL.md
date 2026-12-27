@@ -33,23 +33,15 @@ GOOD
 
 Throughout the description, write as one human talking to another: simple, coherent, concise language, no jargon or slang.
 
-## Context gathering
-
-Gather only what is needed to explain the change: the ticket/task artifacts, the complete diff against the base plus enough surrounding code to understand behavior and ownership, and `gh pr view` metadata / changed files when a PR already exists.
-
 ## Gather evidence
 
-Before filing or updating, obtain evidence for the changed behavior:
+Show the reviewer that the changed behavior works:
 
-- Visible UI changes require before/after screenshots of the base and changed versions at the same viewport and corresponding state. For new UI, capture an after-only preview. Use a recording when motion or interaction is needed to show the change.
-- Functional changes require focused test or command results. For bug fixes, reproduce the failure on the base and show the corrected behavior on the changed version.
-- Captures from running the real app count even when the change looks the same, such as a refactor or perf change. Embed them as after-only previews when they show a user path the change touches still working. Label each one with the path it proves.
+- **Visible UI changes:** before/after captures at the same viewport and state, or after-only for new UI. Record a video when motion matters. Use the `before-and-after` skill to capture and attach them.
+- **Functional changes:** one focused result showing the new behavior. For bug fixes, also show the failure on the base.
+- **Anything you couldn't prove:** say what is unproven and what blocked you.
 
-For screenshots or recordings, load the `before-and-after` skill and follow its capture and PR attachment workflow. Embed the published media in the PR description.
-
-If capture or verification is blocked, document the attempted step, concrete blocker, and missing evidence in the PR description.
-
-Evidence in the description is for the reviewer, not a log of what you ran. Show only the results that demonstrate the changed behavior and that the reviewer can't get from CI or the diff. Do not list passing suites, lint, or individual test cases. Mention unverified paths only when a reviewer would assume they were covered.
+Include only what the reviewer can't get from CI or the diff. Do not list passing suites, lint, or individual test cases.
 
 BAD
 
@@ -85,30 +77,18 @@ Prefer `diff` blocks when showing changes to an existing shape. Show the complet
 
 For changes with irreversible effects, impact beyond the changed component, or rollout/recovery requirements, briefly name who or what is affected and whether reverting the code fully restores the previous behavior. Note irreversible effects and any required rollout or recovery steps. Put this in a short section at the end of the description, or in the template's equivalent section.
 
-## Report completion
+## Reply to the user
 
-After pushing, wait for the PR's CI to finish. Fix failures and push again until CI is green, or name the failing check and its blocker in the catch-up.
-
-Before reporting completion, inspect the rendered PR description. Every required capture, verification result, and outline must be present, with media loading correctly, or have a concrete blocker documented in the description.
-
-After filing or updating, reply with the PR URL and a catch-up for the user. They took part in this thread but may have stepped away while you worked.
-
-The catch-up is a digest read before opening the PR, so keep it skimmable in a few seconds: about five lines total. Include only the parts that apply, as short labeled lines rather than sections:
+Reply with the PR URL and a catch-up of about five lines, for a user who took part in this thread but may have stepped away. Include only the labels that apply:
 
 - **Differs from the ask**: where the result departs from what the user asked for or picked.
 - **Decided without you**: choices the user might push back on.
 - **Found along the way**: surprises that changed the plan.
 - **Needs you**: actions only the user can take, such as decisions or cleanup.
 
-Each item is one short clause naming the outcome. Leave out the reason or mechanism unless the user can't judge the item without it. Keep only what the user would act on or object to. Known gaps, edge cases, and anything else a reviewer needs belong in the PR description, not here.
+Each item is one short clause about the change's behavior, scope, or design. Leave out git housekeeping, steps you ran, and passing checks. If the work went exactly as agreed, say so in one line.
 
-Items are about the change itself: its behavior, scope, and design. Git housekeeping is not an item. Leave out branch names, commits, rebases, resets, and reruns, even when they differ from what you planned. The PR link already points to the right branch.
-
-If the work went exactly as agreed, say so in one line and list only what needs the user.
-
-BAD
-
-> ❌ **Opener, as written in the PR:** The new Inset layout puts the page in a raised card, but the old status bar still ran along the bottom… **Change outline:** AppShell ├─ ClassicFrame…
+End with a change map: one Mermaid `flowchart LR` with areas as subgraphs, changed files as nodes, and arrows for the call path the change adds or fixes. Mark new files ★ and fixed spots in red. Keep it readable on a phone: 12 nodes max, short labels. Skip it when the change stays in one area and has no call path to show.
 
 GOOD
 
@@ -116,5 +96,3 @@ GOOD
 > **Decided without you:** Classic footer now lives in ClassicFrame.
 > **Found along the way:** CPU/RAM shows "—" briefly when the menu opens.
 > **Needs you:** delete `origin/prototype/status-bar-placement` when done comparing.
-
-Do not recap the steps you ran, reviews, or passing checks, and do not justify process choices.
