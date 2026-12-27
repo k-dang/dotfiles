@@ -83,13 +83,16 @@ stow_dotfiles() {
     # files. Routine runs use `--restow` to refresh symlinks already managed by
     # stow. Unrelated files in ~/.config are left alone.
 
-    local stow_args=(--target="$HOME" --no-folding -d "$DOTFILES_DIR")
+    local stow_action=--stow
 
     if [[ "$mode" != "init" ]]; then
-        stow_args+=(--restow)
+        stow_action=--restow
     fi
 
-    if stow "${stow_args[@]}" home; then
+    # Codex follows linked skill directories but skips linked SKILL.md files.
+    mkdir -p "$HOME/.agents/skills"
+    if stow "$stow_action" -d "$home_dir/.agents" -t "$HOME/.agents/skills" skills &&
+       stow "$stow_action" --ignore='\.agents' --no-folding -d "$DOTFILES_DIR" -t "$HOME" home; then
         print_success "Successfully stowed dotfiles from ${home_dir}"
     else
         print_warning "Stow command failed, likely due to an existing conflicting file in \$HOME"

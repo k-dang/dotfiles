@@ -91,7 +91,7 @@ Dotfiles management ships as two CLIs with different responsibilities per platfo
 ```bash
 dot init                 # Install tools, initial stow, configure shell, chmod bin/ scripts
 dot doctor               # Check dependencies and configuration
-dot stow                 # Restow ~/.config symlinks after editing files under home/
+dot stow                 # Refresh config and skill symlinks after editing home/
 dot clean                # Pick orphaned skills and stray skill files to delete
 dot help                 # Show help
 ```
@@ -100,7 +100,7 @@ dot help                 # Show help
 
 `dot stow` is the safe repeat command. It uses `stow --restow` so rerunning it reconciles managed symlinks already managed by stow.
 
-Shared skills live in `home/.agents/skills/`. The repository contains relative symlinks at `home/.claude/skills/<name>` pointing to `../../.agents/skills/<name>`, so they can be browsed before installation. GNU Stow installs these links normally. `dot init` and `dot stow` delete existing copied shared-skill directories before replacing them with links. Repeated runs keep valid shared links. Unmanaged local skills stay in place.
+Shared skills live in `home/.agents/skills/`. Stow links each skill directory into `~/.agents/skills/` so Codex sees a regular `SKILL.md` inside it. Claude uses the relative links in `home/.claude/skills/`. Unmanaged local skills stay in place.
 
 After replacing copied shared skills, remaining conflicts between existing real files and managed paths under `home/` are left for manual resolution.
 
@@ -389,25 +389,11 @@ The `dot` CLI already wraps the recommended stow behavior:
 - `dot init` performs a first-time stow
 - `dot stow` performs repeatable restows
 
-If you want to run GNU Stow manually, use these patterns. The CLI also removes existing copied shared Claude skills before stowing.
-
-First-time stow:
-```bash
-stow -nv --no-folding -t ~ home
-```
+The CLI runs Stow separately for shared skills so it can link whole skill directories. Other files use `--no-folding`. To preview both passes from the repository root after installation, run
 
 ```bash
-stow --no-folding -t ~ home
+stow -nv --restow -d home/.agents -t ~/.agents/skills skills
+stow -nv --restow --ignore='\.agents' --no-folding -t ~ home
 ```
 
-If Stow reports a conflict, an existing real file is already present at the target path. Move it aside or merge it manually before rerunning the command.
-
-Repeatable restow:
-
-```bash
-stow -nv --no-folding --restow -t ~ home
-```
-
-```bash
-stow --no-folding --restow -t ~ home
-```
+If an older installation has symlinked `SKILL.md` files, move those skill directories aside before running `dot stow`. Stow preserves existing directories. Check for local changes before discarding any backups.
