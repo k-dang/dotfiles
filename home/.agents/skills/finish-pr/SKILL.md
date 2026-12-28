@@ -11,7 +11,7 @@ The base is the existing PR's base, the parent branch for stacks, otherwise the 
 
 ## Steps
 
-1. **Simplify.** Run `simplify`. Done when its fixes are applied.
+1. **Simplify.** Run `simplify-swarm`. Done when its fixes are applied.
 2. **Quality review.** Spin up a subagent to run the `thermo-nuclear-code-quality-review` skill on the diff against the base, then apply its recommended action for each finding. Where a finding offers options, pick the simpler one. Done when every finding is fixed or skipped with a reason; report the skipped ones under **Decided without you** in the `file-pr` catch-up.
 3. **Sol review.** Run `sol-loop` on the diff for large architectural changes or complex logic, such as new concurrency, persistence or isolation designs.
 4. **Deslop.** Run `deslop`. Remove comments that restate the code; keep only those explaining a non-obvious why. Done when the diff carries no slop.
