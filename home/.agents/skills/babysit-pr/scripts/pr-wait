@@ -28,12 +28,13 @@ Events
   - all checks finished on the head (one summary line)
   - a new comment, review, thread, or thread reply from someone other than the
     PR author or the gh user
-  - a review bot reviewed the head
+  - a review bot reviewed the head, in a new review or by editing its summary
+    comment to name the head as the last reviewed commit
   - the base branch moved and the new commits touch files in this PR
   - merge state became BEHIND or DIRTY
   - the PR merged or closed
 
-Comment edits are never events, and top-level comments from CI and deploy bots
+Other comment edits are never events, and top-level comments from CI and deploy bots
 (github-actions, Vercel) are skipped, because checks already carry that news.
 
 State lives in ~/.local/state/pr-wait/. A lock makes a second watcher for the
@@ -66,6 +67,9 @@ except ImportError:
 STATUS_BOTS = ("github-actions", "vercel", "netlify", "railway", "cloudflare")
 # Some bots review only the first push, so waiting for them has to end.
 REVIEW_GRACE_SECONDS = 10 * 60
+# Greptile re-reviews by editing its summary comment, which ends with
+# "Last reviewed commit: [title](https://github.com/owner/repo/commit/<sha>)".
+REVIEWED_COMMIT = re.compile(r"last reviewed commit:.*?/commit/([0-9a-f]{40})", re.IGNORECASE)
 STATE_DIR = Path.home() / ".local" / "state" / "pr-wait"
 # A state file older than this describes an old session. Start a fresh baseline
 # instead of replaying hours of comments as new events.
@@ -379,7 +383,7 @@ class Watcher:
         self.prev_snapshot = snapshot
         green = gate_done and stable and not fail_lines
 
-        # People and bots talking. Edits are never events.
+        # People and bots talking. Edits are not events here.
         for comment in comments:
             login, is_bot = who(comment)
             if login in mine or (is_bot and is_status_bot(login)):
@@ -405,10 +409,13 @@ class Watcher:
                 kind = "new thread" if index == 0 else "thread reply"
                 self.emit(f"c:{comment['id']}", f"{kind} from {login} on {where}: {snippet(comment['body'])} {comment['url']}")
 
-        # Review bots are found by their reviews. Comment-only bots such as
-        # coverage reporters do not review a head, so they are never waited on.
-        review_bots = {who(r)[0] for r in reviews if who(r)[1] and not is_status_bot(who(r)[0])}
-        on_head = {who(r)[0] for r in reviews if (r.get("commit") or {}).get("oid") == head}
+        # Review bots are found by their reviews and by comments that name the last
+        # reviewed commit. Other comment-only bots, such as coverage reporters, do
+        # not review a head, so they are never waited on.
+        reviewed = [(*who(r), (r.get("commit") or {}).get("oid")) for r in reviews]
+        reviewed += [(*who(c), match[1]) for c in comments if (match := REVIEWED_COMMIT.search(c["body"]))]
+        review_bots = {login for login, is_bot, _ in reviewed if is_bot and not is_status_bot(login)}
+        on_head = {login for login, _, oid in reviewed if oid == head}
         for bot in sorted(review_bots & on_head):
             self.emit(f"bot:{bot}:{head}", f"{bot} reviewed {short}")
         waiting = sorted(review_bots - on_head)

@@ -61,6 +61,17 @@ If a review bot leaves feedback you believe is not worth addressing, reply with
 a written reason and resolve the comment. Use simply and concisely, like one human 
 talking to another for every comment posted on the user's behalf.
 
+Many review bots do not review later pushes on their own. After you push fixes
+and answer the open threads, post one comment that asks each bot that reviewed
+this PR to review the new head, then start `pr-wait` again. Ask once per batch
+of fixes, not per commit. Leave out bots that review every push themselves, and
+skip the comment after a clean rebase.
+
+Take the bots from this PR's reviews and comments, since they differ per repo.
+A bot's mention can differ from its login, so use the trigger given in its own
+comments, the repo's docs, or an earlier PR. If you find none, do not guess: tell
+the user which bot did not review the head.
+
 Screenshots and videos help as well, when you have a way to upload them.
 
 Keep the PR at the size the user's goal needs. Review loops tend to grow a
