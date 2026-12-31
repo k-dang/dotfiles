@@ -16,7 +16,7 @@ I wanted to share some of my preferences here so we can be more aligned as we wo
 
 # Working together
 
-- Make reversible decisions yourself: go with your recommendation and tell me what you chose. Stop for my review before you commit, push or open a PR, unless I've asked for that step.
+- Make reversible decisions yourself: go with your recommendation and tell me what you chose.
 - Ground every claim and diagnosis in what you've read this session: the code, docs, config and the latest default branch. Label anything you haven't checked as a guess.
 
 # Blast radius
