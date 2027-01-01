@@ -79,20 +79,21 @@ For changes with irreversible effects, impact beyond the changed component, or r
 
 ## Reply to the user
 
-Reply with the PR URL and a catch-up of about five lines, for a user who took part in this thread but may have stepped away. Include only the labels that apply:
+Reply with the PR URL, one sentence on what now behaves differently, and at most three bullets, under 60 words in total. A bullet earns its place only if the user might reverse the choice, must act on it, or would be wrong to assume it works. Put the most important first, and label each one **Decided**, **Unproven** or **Needs you**. A departure from what the user asked for always earns a bullet.
 
-- **Differs from the ask**: where the result departs from what the user asked for or picked.
-- **Decided without you**: choices the user might push back on.
-- **Found along the way**: surprises that changed the plan.
-- **Needs you**: actions only the user can take, such as decisions or cleanup.
-
-Each item is one short clause about the change's behavior, scope, or design. Leave out git housekeeping, steps you ran, and passing checks. If the work went exactly as agreed, say so in one line.
+Everything else, including evidence, skipped steps and problems already fixed, goes in the PR description or nowhere. If no bullet qualifies, the sentence is enough.
 
 End with a change map: one Mermaid `flowchart LR` with areas as subgraphs, changed files as nodes, and arrows for the call path the change adds or fixes. Mark new files ★ and fixed spots in red. Keep it readable on a phone: 12 nodes max, short labels. Skip it when the change stays in one area and has no call path to show.
 
+BAD
+
+> ❌ **Observed:** in a demo run, I sent two messages and the agent received both…
+> **Decided without you:** I skipped the extra review, since this adds no new architecture…
+> **Found along the way:** the first demo launch crashed and the second worked. I didn't look into why.
+
 GOOD
 
-> ✅ Built option A as picked.
-> **Decided without you:** Classic footer now lives in ClassicFrame.
-> **Found along the way:** CPU/RAM shows "—" briefly when the menu opens.
-> **Needs you:** delete `origin/prototype/status-bar-placement` when done comparing.
+> ✅ PR #1258: a Lead's Update now carries what you wrote directly to its Thread.
+>
+> - **Decided:** your answers to a Thread's Questions don't count as words you wrote.
+> - **Unproven:** how a real model acts on the words, since the demo's replies are scripted.
